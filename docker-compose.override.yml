@@ -1,0 +1,8 @@
+# Loaded automatically by "docker compose" next to docker-compose.yml.
+# Publishes the database on localhost:5433 so a backend started outside Docker
+# (run-local-backend.ps1) can use the SAME database as the containers.
+# Bound to 127.0.0.1, so it is NOT reachable from other machines (safe on a cloud server too).
+services:
+  db:
+    ports:
+      - "127.0.0.1:5433:5432"
