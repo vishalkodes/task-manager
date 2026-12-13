@@ -1,30 +1,68 @@
 <main class="container">
-  <h1>Task Manager</h1>
+  <header class="header">
+    <h1>Task Manager</h1>
+    <p class="subtitle">Angular · Spring Boot · PostgreSQL · Docker</p>
+  </header>
 
   @if (error()) {
     <p class="error">{{ error() }}</p>
   }
 
-  <div class="form">
-    <input [(ngModel)]="title" name="title" placeholder="Task title" (keyup.enter)="add()" />
+  <section class="card form">
+    <input [(ngModel)]="title" name="title" placeholder="What needs to be done?" (keyup.enter)="add()" />
     <input [(ngModel)]="description" name="description" placeholder="Description (optional)" (keyup.enter)="add()" />
-    <button (click)="add()">Add</button>
-  </div>
+    <button class="primary" (click)="add()">Add task</button>
+  </section>
 
-  <ul class="list">
-    @for (task of tasks(); track task.id) {
-      <li [class.done]="task.completed">
-        <input type="checkbox" [checked]="task.completed" (change)="toggle(task)" />
-        <div class="text">
-          <strong>{{ task.title }}</strong>
-          @if (task.description) {
-            <small>{{ task.description }}</small>
-          }
-        </div>
-        <button class="del" (click)="remove(task)">Delete</button>
-      </li>
-    } @empty {
-      <li class="empty">No tasks yet. Add your first one above.</li>
+  <nav class="tabs">
+    <button [class.active]="filter() === 'all'" (click)="setFilter('all')">All ({{ tasks().length }})</button>
+    <button [class.active]="filter() === 'active'" (click)="setFilter('active')">Active ({{ remaining() }})</button>
+    <button [class.active]="filter() === 'done'" (click)="setFilter('done')">Completed ({{ doneCount() }})</button>
+  </nav>
+
+  <section class="card">
+    @if (loading()) {
+      <p class="empty">Loading tasks...</p>
+    } @else {
+      <ul class="list">
+        @for (task of visible(); track task.id) {
+          <li [class.done]="task.completed">
+            <input type="checkbox" [checked]="task.completed" (change)="toggle(task)" />
+
+            @if (editingId() === task.id) {
+              <input
+                class="edit"
+                [(ngModel)]="editTitle"
+                name="editTitle"
+                (keyup.enter)="saveEdit(task)"
+                (keyup.escape)="cancelEdit()"
+              />
+              <button class="primary small" (click)="saveEdit(task)">Save</button>
+              <button class="ghost small" (click)="cancelEdit()">Cancel</button>
+            } @else {
+              <div class="text">
+                <strong>{{ task.title }}</strong>
+                @if (task.description) {
+                  <small>{{ task.description }}</small>
+                }
+              </div>
+              <button class="ghost small" (click)="startEdit(task)">Edit</button>
+              <button class="danger small" (click)="remove(task)">Delete</button>
+            }
+          </li>
+        } @empty {
+          <li class="empty">
+            @if (filter() === 'all') { No tasks yet. Add your first one above. }
+            @else if (filter() === 'active') { Nothing left to do. }
+            @else { No completed tasks yet. }
+          </li>
+        }
+      </ul>
     }
-  </ul>
+
+    <footer class="footer">
+      <span>{{ remaining() }} {{ remaining() === 1 ? 'task' : 'tasks' }} left</span>
+      <button class="ghost small" (click)="clearCompleted()" [disabled]="doneCount() === 0">Clear completed</button>
+    </footer>
+  </section>
 </main>
